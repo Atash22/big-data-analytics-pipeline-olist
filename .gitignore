@@ -1,0 +1,21 @@
+# Sensitive
+confidentials/
+*.env
+.env
+
+# Raw dataset (large, public - link to Kaggle instead)
+dataset/
+
+# Generated output
+output/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db
