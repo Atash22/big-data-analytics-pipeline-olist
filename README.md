@@ -40,18 +40,34 @@ Google Colab + GPT (OpenAI API)
 | Product reviews | Semi-structured (score + free text) | **MongoDB Atlas** |
 | Geolocation | High-volume, flat (1M+ rows) | **Hadoop HDFS** |
 
-## Repo contents
+## Repo structure
 
-- `01_load_azure_sql.py` — loads relational tables into Azure SQL
-- `02_load_mongodb.py` — loads reviews into MongoDB Atlas
-- `03_load_hdfs.sh` — uploads geolocation data into HDFS
-- `docker-compose-hadoop.yml` — single-node Hadoop cluster (Docker) for local HDFS
-- `requirements.txt` — Python dependencies
-- `Olist_Pipeline_PySpark.ipynb` — Spark processing notebook (connects to all 3 sources, joins, aggregates)
-- `Olist_LLM_Analysis_Colab.ipynb` — Colab notebook that prompts GPT for insights on the final dataset
-- `final_summary_by_state.csv` — final aggregated output (orders, review score, order value by state)
-- `llm_insights.md` — GPT's generated insights on the final dataset
-- `Olist_Big_Data_Pipeline.pptx` — project presentation
+```
+big-data-analytics-pipeline-olist/
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── docker/
+│   └── docker-compose-hadoop.yml   # single-node Hadoop cluster (Docker) for local HDFS
+├── src/
+│   ├── 01_load_azure_sql.py        # loads relational tables into Azure SQL
+│   ├── 02_load_mongodb.py          # loads reviews into MongoDB Atlas
+│   ├── 03_load_hdfs.sh             # uploads geolocation data into HDFS
+│   └── test_connections.py         # verifies connectivity to all three data sources
+├── notebooks/
+│   ├── Olist_Pipeline_PySpark.ipynb      # Spark processing: connects to all 3 sources, joins, aggregates
+│   └── Olist_LLM_Analysis_Colab.ipynb    # Colab notebook that prompts GPT for insights on the final dataset
+├── docs/
+│   ├── Olist_Big_Data_Pipeline.pptx      # project presentation
+│   └── llm_insights.md                   # GPT's generated insights on the final dataset
+└── data/
+    └── final_summary_by_state.csv        # final aggregated output (orders, review score, order value by state)
+```
+
+Not tracked in git (see `.gitignore`): `dataset/` (raw Kaggle CSVs, download
+separately), `output/` (generated run artifacts), `confidentials/` (local
+credentials/config — never commit this), and `archive/` (old zips and demo
+video, kept locally only).
 
 ## Setup
 
@@ -64,13 +80,24 @@ variables (`AZURE_SQL_SERVER`, `AZURE_SQL_DB`, `AZURE_SQL_USER`,
 `AZURE_SQL_PASSWORD`, `MONGODB_URI`) before running the loading scripts —
 no credentials are stored in this repo.
 
+Verify connectivity to all three sources:
+```bash
+python src/test_connections.py
+```
+
 For HDFS, start the local Hadoop cluster:
 ```bash
-docker-compose -f docker-compose-hadoop.yml up -d
+docker-compose -f docker/docker-compose-hadoop.yml up -d
 ```
+
+## Running the pipeline
+
+1. Load each source: `python src/01_load_azure_sql.py`, `python src/02_load_mongodb.py`, `bash src/03_load_hdfs.sh`
+2. Open `notebooks/Olist_Pipeline_PySpark.ipynb` to join and aggregate across all three sources
+3. Open `notebooks/Olist_LLM_Analysis_Colab.ipynb` to generate insights on the final dataset
 
 ## Key findings
 
 GPT-generated analysis of the final dataset flagged **Bahia, Ceará, Alagoas,
 and Pará** as states with high average order value but low customer
-satisfaction — see `llm_insights.md` for the full output.
+satisfaction — see `docs/llm_insights.md` for the full output.
