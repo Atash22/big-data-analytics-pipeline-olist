@@ -28,10 +28,13 @@ import pandas as pd
 from sqlalchemy import create_engine
 
 # ---- CONNECTION CONFIG (replace with your Azure SQL values) ----
-SERVER   = os.getenv("AZURE_SQL_SERVER", "atash-olist-server.database.windows.net")
+SERVER   = os.getenv("AZURE_SQL_SERVER")
 DATABASE = os.getenv("AZURE_SQL_DB", "olist_db")
-USERNAME = os.getenv("AZURE_SQL_USER", "olistadmin")
-PASSWORD = os.getenv("AZURE_SQL_PASSWORD", "your-password")
+USERNAME = os.getenv("AZURE_SQL_USER")
+PASSWORD = os.getenv("AZURE_SQL_PASSWORD")
+
+if not all([SERVER, USERNAME, PASSWORD]):
+    raise ValueError("AZURE_SQL_SERVER, AZURE_SQL_USER, and AZURE_SQL_PASSWORD must be set as environment variables.")
 DRIVER   = "ODBC Driver 18 for SQL Server"
 
 CONN_STR = (
